@@ -8,19 +8,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import android.widget.ListView;
-import android.widget.ArrayAdapter;
 import java.util.ArrayList;
 import android.widget.Button;
-import android.app.AlertDialog;
-import android.widget.EditText;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 
-
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements AddCityFragment.AddCityDialogListener {
 
     ListView cityList;
-    ArrayAdapter<String> cityAdapter;
-    ArrayList<String> dataList;
+    CityArrayAdapter cityAdapter;
+    ArrayList<City> dataList;
 
     Button addCityBtn;
     Button deleteCityBtn;
@@ -35,54 +32,34 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         cityList = findViewById(R.id.city_list);
 
-        String[] cities = {
-                "Edmonton",
-                "Vancouver",
-                "Moscow",
-                "Sydney",
-                "Berlin",
-                "Vienna",
-                "Tokyo",
-                "Beijing",
-                "Osaka",
-                "New Delhi"
-        };
+        String[] cities = { "Edmonton", "Vancouver", "Toronto" };
+        String[] provinces = { "AB", "BC", "ON" };
+
 
         dataList = new ArrayList<>();
-
         for (int i = 0; i < cities.length; i++) {
-            dataList.add(cities[i]);
+            dataList.add(new City(cities[i], provinces[i]));
         }
 
-        cityAdapter = new ArrayAdapter<>(
-                this,
-                R.layout.content,
-                dataList
-        );
+        cityAdapter = new CityArrayAdapter(this, dataList);
 
         cityList.setAdapter(cityAdapter);
         addCityBtn = findViewById(R.id.add_city_btn);
         deleteCityBtn = findViewById(R.id.delete_city_btn);
+        FloatingActionButton fab = findViewById(R.id.button_add_city);
+
         cityList.setOnItemClickListener((parent, view, position, id) -> {
             selectedIndex = position;
+            City cityToEdit = dataList.get(position);
+            AddCityFragment.newInstance(cityToEdit, position).show(getSupportFragmentManager(), "EDIT_CITY");
         });
 
         addCityBtn.setOnClickListener(v -> {
-            EditText input = new EditText(this);
-            input.setHint("Enter city name");
+            new AddCityFragment().show(getSupportFragmentManager(), "ADD_CITY");
+        });
 
-            new AlertDialog.Builder(this)
-                    .setTitle("Add City")
-                    .setView(input)
-                    .setPositiveButton("CONFIRM", (dialog, which) -> {
-                        String city = input.getText().toString().trim();
-                        if (!city.isEmpty()) {
-                            dataList.add(city);
-                            cityAdapter.notifyDataSetChanged();
-                        }
-                    })
-                    .setNegativeButton("CANCEL", null)
-                    .show();
+        fab.setOnClickListener(v -> {
+            new AddCityFragment().show(getSupportFragmentManager(), "ADD_CITY");
         });
 
         deleteCityBtn.setOnClickListener(v -> {
@@ -100,5 +77,17 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    @Override
+    public void addCity(City city) {
+        dataList.add(city);
+        cityAdapter.notifyDataSetChanged();
+    }
+
+    @Override
+    public void editCity(City city, int position) {
+        dataList.set(position, city);
+        cityAdapter.notifyDataSetChanged();
     }
 }

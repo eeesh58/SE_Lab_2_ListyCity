@@ -3,4 +3,9 @@
     <string name="sample_text">Sample Text</string>
     <string name="add_city">ADD CITY</string>
     <string name="delete_city">DELETE CITY</string>
+    <string name="province">Province</string>
+    <string name="city">City</string>
+    <string name="City">City</string>
+    <string name="Province">Province</string>
+    <string name="todo">TODO</string>
 </resources>
